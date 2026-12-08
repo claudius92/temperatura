@@ -38,7 +38,8 @@
   const READ_KEY = "";             // only needed if the channel is private
   const GAUGE_MIN = -10, GAUGE_MAX = 50;
   const LABEL_STEP = 5;            // a number is shown on the scale every 5 degrees
-  const TRACK_COLOR = "#000000";   // gauge background track (darker grey)
+  const TRACK_COLOR = "#000000";   // gauge background track (also the rounded end caps)
+  const DIVIDER_GAP = 0.5;         // width in degrees of the black dividers at 10 and 30 (smaller = narrower)
   const REFRESH_SECONDS = 15;      // how often the gauge asks for the latest value
   // ------------------------------
 
@@ -64,9 +65,10 @@
     return e;
   }
 
-  // Scale: grey track, colored bands, labels
-  add("path", { d: arc(0, 1, R), fill: "none", stroke: TRACK_COLOR, "stroke-width": 12 });
-  [[-10, 10, "#1e3cff"], [11, 30, "#f2e600"], [31, 50, "#e60000"]].forEach(function (b) {
+  // Scale: black track with rounded end caps, colored bands, labels
+  add("path", { d: arc(0, 1, R), fill: "none", stroke: TRACK_COLOR, "stroke-width": 12, "stroke-linecap": "round" });
+  const g = DIVIDER_GAP / 2;
+  [[-10, 10 - g, "#1e3cff"], [10 + g, 30 - g, "#f2e600"], [30 + g, 50, "#e60000"]].forEach(function (b) {
     add("path", { d: arc(frac(b[0]), frac(b[1]), R), fill: "none", stroke: b[2], "stroke-width": 9 });
   });
   for (let v = GAUGE_MIN; v <= GAUGE_MAX; v += LABEL_STEP) {
